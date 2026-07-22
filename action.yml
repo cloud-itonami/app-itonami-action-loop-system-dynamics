@@ -1,0 +1,97 @@
+name: 'loop-system-dynamics'
+description: >-
+  Run a kotoba-lang/loop-system-dynamics observe-evaluate-decide-act-
+  record-evidence cycle in CI and fail the check if the cycle itself fails
+  (invalid XMILE/SysML model, or an uncaught error). Runs the loop's own
+  real nbb entry points unmodified -- this action does not reimplement any
+  observe/evaluate/decide/act logic itself (that domain/scoring authority
+  stays entirely in loop-system-dynamics and kotoba-lang/dynamics, per
+  kotoba-lang/loop-ux-kaizen's resources/repository-rules.edn taxonomy:
+  role :github-action-adapter, :must-not [:own-domain-contract]).
+author: 'kotoba-lang'
+
+inputs:
+  cycle:
+    description: >-
+      Which bin/*.cljs entry point (relative to the loop-system-dynamics
+      checkout) to run, e.g. "bin/run.cljs" or
+      "bin/run_cloud_itonami_xmile.cljs". See loop-system-dynamics's own
+      README for the exact classpath each real cycle needs -- this action
+      does not maintain a second copy of that list.
+    required: false
+    default: 'bin/run.cljs'
+  classpath-extra:
+    description: >-
+      Extra --classpath entries (colon-separated, relative to the
+      workspace root) beyond loop-system-dynamics's own src/ -- e.g.
+      "kotoba-lang-dynamics/src" for a cycle that needs Meadows leverage
+      scoring. Required for any cycle beyond the plain query-only ones;
+      the caller states this explicitly rather than the action guessing
+      which siblings a given cycle needs.
+    required: false
+    default: ''
+  loop-system-dynamics-ref:
+    description: >-
+      Pinned commit SHA of kotoba-lang/loop-system-dynamics to check out
+      (never a floating branch/tag -- repository-rules.edn's own
+      :pin-external-revisions requirement for the action-* role).
+    required: false
+    default: '6f87a833ed56f3be5447967941247892d923bb7e'
+  dynamics-ref:
+    description: >-
+      Pinned commit SHA of kotoba-lang/dynamics to check out as a sibling
+      (most cycles need this for Meadows leverage scoring; harmless to
+      fetch even for cycles that don't).
+    required: false
+    default: '9c9cef0b987f0e0029cb9f0948ca0a3e8ce28838'
+
+outputs:
+  report-path:
+    description: >-
+      Workspace-relative path to the report the cycle wrote (only set if
+      the cycle prints a "report: <path>" line, the convention every real
+      loop-system-dynamics cycle already follows).
+    value: ${{ steps.run-cycle.outputs.report-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Checkout loop-system-dynamics (pinned)
+      uses: actions/checkout@v4
+      with:
+        repository: kotoba-lang/loop-system-dynamics
+        ref: ${{ inputs.loop-system-dynamics-ref }}
+        path: loop-system-dynamics
+
+    - name: Checkout kotoba-lang/dynamics sibling (pinned)
+      uses: actions/checkout@v4
+      with:
+        repository: kotoba-lang/dynamics
+        ref: ${{ inputs.dynamics-ref }}
+        path: kotoba-lang-dynamics
+
+    - name: Install nbb
+      shell: bash
+      run: npm install -g nbb@1
+
+    - name: npm install (loop-system-dynamics's own deps)
+      shell: bash
+      working-directory: loop-system-dynamics
+      run: npm install
+
+    - name: Run the cycle
+      id: run-cycle
+      shell: bash
+      working-directory: loop-system-dynamics
+      run: |
+        set -euo pipefail
+        CP="../kotoba-lang-dynamics/src:src"
+        if [ -n "${{ inputs.classpath-extra }}" ]; then
+          CP="../kotoba-lang-dynamics/src:../${{ inputs.classpath-extra }}:src"
+        fi
+        OUT="$(nbb --classpath "$CP" "${{ inputs.cycle }}")"
+        echo "$OUT"
+        REPORT_LINE="$(echo "$OUT" | grep '^report:' | head -1 | sed 's/^report: //')"
+        if [ -n "$REPORT_LINE" ]; then
+          echo "report-path=loop-system-dynamics/$REPORT_LINE" >> "$GITHUB_OUTPUT"
+        fi
