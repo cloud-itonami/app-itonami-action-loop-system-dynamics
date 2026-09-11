@@ -89,7 +89,7 @@ runs:
         if [ -n "${{ inputs.classpath-extra }}" ]; then
           CP="../kotoba-lang-dynamics/src:../${{ inputs.classpath-extra }}:src"
         fi
-        OUT="$(nbb --classpath "$CP" "${{ inputs.cycle }}")"
+        OUT="$(kbb --backend sci --classpath "$CP" "${{ inputs.cycle }}")"
         echo "$OUT"
         REPORT_LINE="$(echo "$OUT" | grep '^report:' | head -1 | sed 's/^report: //')"
         if [ -n "$REPORT_LINE" ]; then
