@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-action-loop-system-dynamics under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,89 +128,22 @@ export const objCycleDefinition = defineObject({
   apiName: "CycleDefinition",
   displayName: "Cycle Definition",
   pluralDisplayName: "Cycle Definitions",
-  description: "A Kotoba loop-system-dynamics cycle entrypoint (e.g. bin/run.cljs) that the action adapter can invoke.",
+  description: "A declarative definition of a Kotoba loop-system-dynamics cycle to be executed by the GitHub Action adapter.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cyclePath: str(),
-    classpathEntries: str(),
+    cycleScriptPath: str(),
+    lastExecutedAt: ts(),
     isActive: bool(),
-    lastInvokedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objActionExecution = defineObject({
-  apiName: "ActionExecution",
-  displayName: "Action Execution",
-  pluralDisplayName: "Action Executions",
-  description: "A single run of the GitHub Action adapter, capturing inputs, outputs, and outcome.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    workflowRunId: str(),
-    status: str(),
-    startedAt: ts(),
-    completedAt: ts(),
-    exitCode: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCheckResult = defineObject({
-  apiName: "CheckResult",
-  displayName: "Check Result",
-  pluralDisplayName: "Check Results",
-  description: "A GitHub Checks API result emitted by the action adapter after cycle execution.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    conclusion: str(),
-    title: str(),
-    summary: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objExternalRevisionPin = defineObject({
-  apiName: "ExternalRevisionPin",
-  displayName: "External Revision Pin",
-  pluralDisplayName: "External Revision Pins",
-  description: "A pinned external revision (commit SHA or tag) of a dependency used by the action adapter.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    repositoryRef: str(),
-    revisionSha: str(),
-    isLocked: bool(),
-    pinnedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +153,104 @@ export const objAdapterRole = defineObject({
   apiName: "AdapterRole",
   displayName: "Adapter Role",
   pluralDisplayName: "Adapter Roles",
-  description: "A role classification from the kotoba-lang repository-rules taxonomy (e.g. :github-action-adapter).",
+  description: "A role classification per kotoba-lang/loop-ux-kaizen repository-rules.edn taxonomy, governing adapter behavior.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    roleKeyword: str(),
-    prefix: str(),
-    mustConstraints: str(),
-    mustNotConstraints: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    rolePrefix: str(),
+    roleName: str(),
+    mustExpose: str(),
+    mustNotOwn: str(),
+    isProviderNeutral: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCheckResult = defineObject({
+  apiName: "CheckResult",
+  displayName: "Check Result",
+  pluralDisplayName: "Check Results",
+  description: "The outcome of a GitHub Action check emitted by the adapter after cycle execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    conclusion: str(),
+    title: str(),
+    summary: str(),
+    emittedAt: ts(),
+    isBlocking: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objExternalRevisionPin = defineObject({
+  apiName: "ExternalRevisionPin",
+  displayName: "External Revision Pin",
+  pluralDisplayName: "External Revision Pins",
+  description: "A pinned reference to an external repository revision used during cycle execution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    repositorySlug: str(),
+    revisionSha: str(),
+    pinnedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objActionExecution = defineObject({
+  apiName: "ActionExecution",
+  displayName: "Action Execution",
+  pluralDisplayName: "Action Executions",
+  description: "A record of a single GitHub Action invocation, linking cycle definitions to their outcomes.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workflowRunId: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    durationSeconds: int(),
+    exitCode: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,20 +260,23 @@ export const objLoopSystemDynamicsCore = defineObject({
   apiName: "LoopSystemDynamicsCore",
   displayName: "Loop System Dynamics Core",
   pluralDisplayName: "Loop System Dynamics Cores",
-  description: "The provider-neutral core repository (kotoba-lang/loop-system-dynamics) that this adapter wraps.",
+  description: "The provider-neutral core artifact synchronized from kotoba-lang/loop-system-dynamics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    repositoryRef: str(),
-    cycleCount: int(),
-    isProviderNeutral: bool(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceRepository: str(),
+    syncedAt: ts(),
+    contractVersion: str(),
+    isSynced: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -223,18 +287,18 @@ export const linkCycleExecutions = defineLink({
   one: {
     object: objCycleDefinition,
     metadata: {
-      apiName: "executions",
-      displayName: "executions",
-      pluralDisplayName: "executions",
+      apiName: "cycleDefinition",
+      displayName: "cycleDefinition",
+      pluralDisplayName: "cycleDefinition",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objActionExecution,
     metadata: {
-      apiName: "cycle",
-      displayName: "cycle",
-      pluralDisplayName: "cycle",
+      apiName: "executions",
+      displayName: "executions",
+      pluralDisplayName: "executions",
       visibility: "NORMAL",
     },
   },
@@ -246,51 +310,37 @@ export const linkExecutionCheckResults = defineLink({
   one: {
     object: objActionExecution,
     metadata: {
-      apiName: "checkResults",
-      displayName: "checkResults",
-      pluralDisplayName: "checkResults",
+      apiName: "actionExecution",
+      displayName: "actionExecution",
+      pluralDisplayName: "actionExecution",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCheckResult,
     metadata: {
-      apiName: "execution",
-      displayName: "execution",
-      pluralDisplayName: "execution",
+      apiName: "checkResults",
+      displayName: "checkResults",
+      pluralDisplayName: "checkResults",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAdapterRoleAppliesTo = defineLink({
-  apiName: "adapterRoleAppliesTo",
+export const linkCycleRevisionPins = defineLink({
+  apiName: "cycleRevisionPins",
   one: {
-    object: objAdapterRole,
+    object: objCycleDefinition,
     metadata: {
-      apiName: "cores",
-      displayName: "cores",
-      pluralDisplayName: "cores",
+      apiName: "cycleDefinitionViaCycleRevisionPins",
+      displayName: "cycleDefinitionViaCycleRevisionPins",
+      pluralDisplayName: "cycleDefinitionViaCycleRevisionPins",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objLoopSystemDynamicsCore,
-    metadata: {
-      apiName: "role",
-      displayName: "role",
-      pluralDisplayName: "role",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCoreRevisionPins = defineLink({
-  apiName: "coreRevisionPins",
-  one: {
-    object: objLoopSystemDynamicsCore,
+    object: objExternalRevisionPin,
     metadata: {
       apiName: "revisionPins",
       displayName: "revisionPins",
@@ -298,52 +348,112 @@ export const linkCoreRevisionPins = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objExternalRevisionPin,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAdapterRoleExecutions = defineLink({
+  apiName: "adapterRoleExecutions",
+  one: {
+    object: objAdapterRole,
     metadata: {
-      apiName: "core",
-      displayName: "core",
-      pluralDisplayName: "core",
+      apiName: "adapterRole",
+      displayName: "adapterRole",
+      pluralDisplayName: "adapterRole",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActionExecution,
+    metadata: {
+      apiName: "executionsRef4",
+      displayName: "executionsRef4",
+      pluralDisplayName: "executionsRef4",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCycleRequiresPins = defineLink({
-  apiName: "cycleRequiresPins",
+export const linkCoreCycleDefinitions = defineLink({
+  apiName: "coreCycleDefinitions",
   one: {
-    object: objCycleDefinition,
+    object: objLoopSystemDynamicsCore,
     metadata: {
-      apiName: "requiredPins",
-      displayName: "requiredPins",
-      pluralDisplayName: "requiredPins",
+      apiName: "coreArtifact",
+      displayName: "coreArtifact",
+      pluralDisplayName: "coreArtifact",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objExternalRevisionPin,
+    object: objCycleDefinition,
     metadata: {
-      apiName: "cycle",
-      displayName: "cycle",
-      pluralDisplayName: "cycle",
+      apiName: "cycleDefinitions",
+      displayName: "cycleDefinitions",
+      pluralDisplayName: "cycleDefinitions",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "actionLoopSystemDynamicsToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "actionLoopSystemDynamicsGovernedRecords",
+      displayName: "actionLoopSystemDynamicsGovernedRecords",
+      pluralDisplayName: "actionLoopSystemDynamicsGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCycleDefinition,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "actionLoopSystemDynamicsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "actionLoopSystemDynamicsDomainItems",
+      displayName: "actionLoopSystemDynamicsDomainItems",
+      pluralDisplayName: "actionLoopSystemDynamicsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCycleDefinition,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInvokeCycle = defineCreateObjectAction({
-  objectType: objActionExecution,
+  objectType: objCycleDefinition,
   apiName: "invoke-cycle",
   displayName: "Invoke Cycle",
-  description: "Creates a new ActionExecution record and invokes the specified CycleDefinition entrypoint.",
+  description: "Triggers execution of a defined cycle script within the GitHub Action adapter.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workflowRunId: reqStr(),
-    status: reqStr(),
-    startedAt: reqTs(),
+    cycleScriptPath: reqStr(),
+    lastExecutedAt: reqTs(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,7 +466,7 @@ export const actionEmitCheckResult = defineCreateObjectAction({
   objectType: objCheckResult,
   apiName: "emit-check-result",
   displayName: "Emit Check Result",
-  description: "Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API.",
+  description: "Creates or updates a GitHub Actions check result record after cycle completion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -375,32 +485,13 @@ export const actionPinExternalRevision = defineCreateObjectAction({
   objectType: objExternalRevisionPin,
   apiName: "pin-external-revision",
   displayName: "Pin External Revision",
-  description: "Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs.",
+  description: "Pins a specific external repository revision for use in cycle execution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    repositoryRef: reqStr(),
+    repositorySlug: reqStr(),
     revisionSha: reqStr(),
-    isLocked: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateAdapterRole = defineCreateObjectAction({
-  objectType: objAdapterRole,
-  apiName: "validate-adapter-role",
-  displayName: "Validate Adapter Role",
-  description: "Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists).",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    roleKeyword: reqStr(),
-    prefix: reqStr(),
-    mustConstraints: reqStr(),
+    pinnedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +504,32 @@ export const actionSyncLoopSystemDynamicsCore = defineCreateObjectAction({
   objectType: objLoopSystemDynamicsCore,
   apiName: "sync-loop-system-dynamics-core",
   displayName: "Sync Loop System Dynamics Core",
-  description: "Refreshes the LoopSystemDynamicsCore record by pulling the latest cycle definitions from the provider-neutral core repository.",
+  description: "Synchronizes the provider-neutral core artifact from the upstream repository.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    repositoryRef: reqStr(),
-    cycleCount: reqInt(),
-    isProviderNeutral: reqBool(),
+    sourceRepository: reqStr(),
+    syncedAt: reqTs(),
+    contractVersion: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateAdapterRole = defineCreateObjectAction({
+  objectType: objAdapterRole,
+  apiName: "validate-adapter-role",
+  displayName: "Validate Adapter Role",
+  description: "Validates that an adapter role conforms to repository-rules.edn taxonomy constraints.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    rolePrefix: reqStr(),
+    roleName: reqStr(),
+    mustExpose: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

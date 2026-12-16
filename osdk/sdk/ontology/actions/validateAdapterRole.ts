@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateAdapterRole {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,26 +47,44 @@ export namespace validateAdapterRole {
       nullable: false;
       type: 'string';
     };
-    mustConstraints: {
-      displayName: 'MustConstraints';
+    isProviderNeutral: {
+      displayName: 'IsProviderNeutral';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    mustExpose: {
+      displayName: 'MustExpose';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    mustNotConstraints: {
-      displayName: 'MustNotConstraints';
+    mustNotOwn: {
+      displayName: 'MustNotOwn';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    prefix: {
-      displayName: 'Prefix';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    roleName: {
+      displayName: 'RoleName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    roleKeyword: {
-      displayName: 'RoleKeyword';
+    rolePrefix: {
+      displayName: 'RolePrefix';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +104,11 @@ export namespace validateAdapterRole {
   };
 
   /**
-   * Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists).
+   * Validates that an adapter role conforms to repository-rules.edn taxonomy constraints.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +119,19 @@ export namespace validateAdapterRole {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mustConstraints: ActionParam.PrimitiveType<'string'>;
+    readonly isProviderNeutral?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly mustNotConstraints?: ActionParam.PrimitiveType<'string'> | null;
+    readonly mustExpose: ActionParam.PrimitiveType<'string'>;
 
-    readonly prefix: ActionParam.PrimitiveType<'string'>;
+    readonly mustNotOwn?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly roleKeyword: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly roleName: ActionParam.PrimitiveType<'string'>;
+
+    readonly rolePrefix: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace validateAdapterRole {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists).
+     * Validates that an adapter role conforms to repository-rules.edn taxonomy constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateAdapterRole.Params,
@@ -124,28 +156,32 @@ export namespace validateAdapterRole {
 }
 
 /**
- * Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists).
+ * Validates that an adapter role conforms to repository-rules.edn taxonomy constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} mustConstraints
- * @param {ActionParam.PrimitiveType<"string">} [mustNotConstraints]
- * @param {ActionParam.PrimitiveType<"string">} prefix
- * @param {ActionParam.PrimitiveType<"string">} roleKeyword
+ * @param {ActionParam.PrimitiveType<"boolean">} [isProviderNeutral]
+ * @param {ActionParam.PrimitiveType<"string">} mustExpose
+ * @param {ActionParam.PrimitiveType<"string">} [mustNotOwn]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} roleName
+ * @param {ActionParam.PrimitiveType<"string">} rolePrefix
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateAdapterRole extends ActionDefinition<validateAdapterRole.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateAdapterRole';
-    description: 'Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists).';
+    description: 'Validates that an adapter role conforms to repository-rules.edn taxonomy constraints.';
     displayName: 'Validate Adapter Role';
     modifiedEntities: {
       AdapterRole: {
