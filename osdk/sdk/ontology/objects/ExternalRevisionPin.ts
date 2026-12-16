@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LoopSystemDynamicsCore } from './LoopSystemDynamicsCore.js';
 import type { CycleDefinition } from './CycleDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,24 +17,32 @@ import type {
 
 export namespace ExternalRevisionPin {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLocked'
+    | 'isVerified'
+    | 'ontologyVerificationState'
     | 'pinnedAt'
-    | 'repositoryRef'
+    | 'repositoryAnchorId'
+    | 'repositorySlug'
     | 'revisionSha'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly core: $SingleLinkAccessor<LoopSystemDynamicsCore>;
-    readonly cycle: $SingleLinkAccessor<CycleDefinition>;
+    readonly revisionPins: $SingleLinkAccessor<CycleDefinition>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +76,15 @@ export namespace ExternalRevisionPin {
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'IsVerified'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +94,15 @@ export namespace ExternalRevisionPin {
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryRef'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly repositoryRef: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositorySlug'
+     */
+    readonly repositorySlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface ExternalRevisionPin extends $ObjectTypeDefinition {
     strictProps: ExternalRevisionPin.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExternalRevisionPin';
-    description: 'A pinned external revision (commit SHA or tag) of a dependency used by the action adapter.';
+    description: 'A pinned reference to an external repository revision used during cycle execution.';
     displayName: 'External Revision Pin';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,24 @@ export interface ExternalRevisionPin extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      core: $ObjectMetadata.Link<LoopSystemDynamicsCore, false>;
-      cycle: $ObjectMetadata.Link<CycleDefinition, false>;
+      revisionPins: $ObjectMetadata.Link<CycleDefinition, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,9 +211,15 @@ export interface ExternalRevisionPin extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'IsVerified'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +229,15 @@ export interface ExternalRevisionPin extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryRef'
+       *   display name: 'RepositoryAnchorId'
        */
-      repositoryRef: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositorySlug'
+       */
+      repositorySlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

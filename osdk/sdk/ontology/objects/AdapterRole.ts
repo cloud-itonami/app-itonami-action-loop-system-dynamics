@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { LoopSystemDynamicsCore } from './LoopSystemDynamicsCore.js';
+import type { ActionExecution } from './ActionExecution.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,33 @@ import type {
 
 export namespace AdapterRole {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'mustConstraints'
-    | 'mustNotConstraints'
-    | 'prefix'
-    | 'roleKeyword'
+    | 'isProviderNeutral'
+    | 'mustExpose'
+    | 'mustNotOwn'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'roleName'
+    | 'rolePrefix'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly cores: LoopSystemDynamicsCore.ObjectSet;
+    readonly adapterRole: ActionExecution.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +77,45 @@ export namespace AdapterRole {
     /**
      *   property status: active
      *
-     *   display name: 'MustConstraints'
+     *   display name: 'IsProviderNeutral'
      */
-    readonly mustConstraints: $PropType['string'] | undefined;
+    readonly isProviderNeutral: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MustNotConstraints'
+     *   display name: 'MustExpose'
      */
-    readonly mustNotConstraints: $PropType['string'] | undefined;
+    readonly mustExpose: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Prefix'
+     *   display name: 'MustNotOwn'
      */
-    readonly prefix: $PropType['string'] | undefined;
+    readonly mustNotOwn: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoleKeyword'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly roleKeyword: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoleName'
+     */
+    readonly roleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RolePrefix'
+     */
+    readonly rolePrefix: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface AdapterRole extends $ObjectTypeDefinition {
     strictProps: AdapterRole.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AdapterRole';
-    description: 'A role classification from the kotoba-lang repository-rules taxonomy (e.g. :github-action-adapter).';
+    description: 'A role classification per kotoba-lang/loop-ux-kaizen repository-rules.edn taxonomy, governing adapter behavior.';
     displayName: 'Adapter Role';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface AdapterRole extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cores: $ObjectMetadata.Link<LoopSystemDynamicsCore, true>;
+      adapterRole: $ObjectMetadata.Link<ActionExecution, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +218,45 @@ export interface AdapterRole extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MustConstraints'
+       *   display name: 'IsProviderNeutral'
        */
-      mustConstraints: $PropertyDef<'string', 'nullable', 'single'>;
+      isProviderNeutral: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MustNotConstraints'
+       *   display name: 'MustExpose'
        */
-      mustNotConstraints: $PropertyDef<'string', 'nullable', 'single'>;
+      mustExpose: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Prefix'
+       *   display name: 'MustNotOwn'
        */
-      prefix: $PropertyDef<'string', 'nullable', 'single'>;
+      mustNotOwn: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoleKeyword'
+       *   display name: 'OntologyVerificationState'
        */
-      roleKeyword: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoleName'
+       */
+      roleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RolePrefix'
+       */
+      rolePrefix: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

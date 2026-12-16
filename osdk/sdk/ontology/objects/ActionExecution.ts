@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CycleDefinition } from './CycleDefinition.js';
 import type { CheckResult } from './CheckResult.js';
+import type { AdapterRole } from './AdapterRole.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,35 @@ import type {
 
 export namespace ActionExecution {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
+    | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'exitCode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
-    | 'status'
     | 'updatedAt'
     | 'validationDigest'
     | 'workflowRunId';
 
   export interface Links {
-    readonly checkResults: CheckResult.ObjectSet;
-    readonly cycle: $SingleLinkAccessor<CycleDefinition>;
+    readonly actionExecution: CheckResult.ObjectSet;
+    readonly executions: $SingleLinkAccessor<CycleDefinition>;
+    readonly executionsRef4: $SingleLinkAccessor<AdapterRole>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +60,12 @@ export namespace ActionExecution {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DurationSeconds'
+     */
+    readonly durationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +99,21 @@ export namespace ActionExecution {
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface ActionExecution extends $ObjectTypeDefinition {
     strictProps: ActionExecution.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActionExecution';
-    description: 'A single run of the GitHub Action adapter, capturing inputs, outputs, and outcome.';
+    description: 'A record of a single GitHub Action invocation, linking cycle definitions to their outcomes.';
     displayName: 'Action Execution';
     icon: {
       type: 'blueprint';
@@ -148,19 +171,26 @@ export interface ActionExecution extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      checkResults: $ObjectMetadata.Link<CheckResult, true>;
-      cycle: $ObjectMetadata.Link<CycleDefinition, false>;
+      actionExecution: $ObjectMetadata.Link<CheckResult, true>;
+      executions: $ObjectMetadata.Link<CycleDefinition, false>;
+      executionsRef4: $ObjectMetadata.Link<AdapterRole, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,6 +203,12 @@ export interface ActionExecution extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DurationSeconds'
+       */
+      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +242,21 @@ export interface ActionExecution extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

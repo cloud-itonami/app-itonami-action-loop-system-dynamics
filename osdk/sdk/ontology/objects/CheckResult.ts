@@ -17,22 +17,33 @@ import type {
 
 export namespace CheckResult {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'conclusion'
     | 'createdAt'
     | 'egressPermitted'
+    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isBlocking'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'summary'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly execution: $SingleLinkAccessor<ActionExecution>;
+    readonly checkResults: $SingleLinkAccessor<ActionExecution>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +65,12 @@ export namespace CheckResult {
     /**
      *   property status: active
      *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -69,6 +86,24 @@ export namespace CheckResult {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsBlocking'
+     */
+    readonly isBlocking: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +158,7 @@ export interface CheckResult extends $ObjectTypeDefinition {
     strictProps: CheckResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CheckResult';
-    description: 'A GitHub Checks API result emitted by the action adapter after cycle execution.';
+    description: 'The outcome of a GitHub Action check emitted by the adapter after cycle execution.';
     displayName: 'Check Result';
     icon: {
       type: 'blueprint';
@@ -132,18 +167,24 @@ export interface CheckResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      execution: $ObjectMetadata.Link<ActionExecution, false>;
+      checkResults: $ObjectMetadata.Link<ActionExecution, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -165,6 +206,12 @@ export interface CheckResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -180,6 +227,24 @@ export interface CheckResult extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsBlocking'
+       */
+      isBlocking: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

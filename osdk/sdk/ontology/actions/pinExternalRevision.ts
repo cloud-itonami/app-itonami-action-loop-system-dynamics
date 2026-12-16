@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pinExternalRevision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,20 +47,32 @@ export namespace pinExternalRevision {
       nullable: false;
       type: 'string';
     };
-    isLocked: {
-      displayName: 'IsLocked';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     pinnedAt: {
       displayName: 'PinnedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    repositoryRef: {
-      displayName: 'RepositoryRef';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositorySlug: {
+      displayName: 'RepositorySlug';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,9 +98,11 @@ export namespace pinExternalRevision {
   };
 
   /**
-   * Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs.
+   * Pins a specific external repository revision for use in cycle execution.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,11 +113,15 @@ export namespace pinExternalRevision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked: ActionParam.PrimitiveType<'boolean'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pinnedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly repositoryRef: ActionParam.PrimitiveType<'string'>;
+    readonly pinnedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositorySlug: ActionParam.PrimitiveType<'string'>;
 
     readonly revisionSha: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace pinExternalRevision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs.
+     * Pins a specific external repository revision for use in cycle execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pinExternalRevision.Params,
@@ -124,20 +148,23 @@ export namespace pinExternalRevision {
 }
 
 /**
- * Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs.
+ * Pins a specific external repository revision for use in cycle execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isLocked
- * @param {ActionParam.PrimitiveType<"timestamp">} [pinnedAt]
- * @param {ActionParam.PrimitiveType<"string">} repositoryRef
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} pinnedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} repositorySlug
  * @param {ActionParam.PrimitiveType<"string">} revisionSha
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace pinExternalRevision {
 export interface pinExternalRevision extends ActionDefinition<pinExternalRevision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pinExternalRevision';
-    description: 'Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs.';
+    description: 'Pins a specific external repository revision for use in cycle execution.';
     displayName: 'Pin External Revision';
     modifiedEntities: {
       ExternalRevisionPin: {

@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AdapterRole } from './AdapterRole.js';
-import type { ExternalRevisionPin } from './ExternalRevisionPin.js';
+import type { CycleDefinition } from './CycleDefinition.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,44 @@ import type {
 
 export namespace LoopSystemDynamicsCore {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contractVersion'
     | 'createdAt'
-    | 'cycleCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProviderNeutral'
-    | 'lastSyncedAt'
-    | 'repositoryRef'
+    | 'isSynced'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceRepository'
+    | 'syncedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly revisionPins: ExternalRevisionPin.ObjectSet;
-    readonly role: $SingleLinkAccessor<AdapterRole>;
+    readonly coreArtifact: CycleDefinition.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CycleCount'
+     *   display name: 'ContractVersion'
      */
-    readonly cycleCount: $PropType['integer'] | undefined;
+    readonly contractVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +82,33 @@ export namespace LoopSystemDynamicsCore {
     /**
      *   property status: active
      *
-     *   display name: 'IsProviderNeutral'
+     *   display name: 'IsSynced'
      */
-    readonly isProviderNeutral: $PropType['boolean'] | undefined;
+    readonly isSynced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryRef'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly repositoryRef: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceRepository'
+     */
+    readonly sourceRepository: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncedAt'
+     */
+    readonly syncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface LoopSystemDynamicsCore extends $ObjectTypeDefinition {
     strictProps: LoopSystemDynamicsCore.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LoopSystemDynamicsCore';
-    description: 'The provider-neutral core repository (kotoba-lang/loop-system-dynamics) that this adapter wraps.';
+    description: 'The provider-neutral core artifact synchronized from kotoba-lang/loop-system-dynamics.';
     displayName: 'Loop System Dynamics Core';
     icon: {
       type: 'blueprint';
@@ -141,14 +160,13 @@ export interface LoopSystemDynamicsCore extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      revisionPins: $ObjectMetadata.Link<ExternalRevisionPin, true>;
-      role: $ObjectMetadata.Link<AdapterRole, false>;
+      coreArtifact: $ObjectMetadata.Link<CycleDefinition, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,15 +175,21 @@ export interface LoopSystemDynamicsCore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CycleCount'
+       *   display name: 'ContractVersion'
        */
-      cycleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      contractVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +217,33 @@ export interface LoopSystemDynamicsCore extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProviderNeutral'
+       *   display name: 'IsSynced'
        */
-      isProviderNeutral: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSynced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryRef'
+       *   display name: 'RepositoryAnchorId'
        */
-      repositoryRef: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceRepository'
+       */
+      sourceRepository: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncedAt'
+       */
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

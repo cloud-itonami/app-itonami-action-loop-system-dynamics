@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitCheckResult {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     conclusion: {
       displayName: 'Conclusion';
       multiplicity: false;
@@ -29,6 +35,12 @@ export namespace emitCheckResult {
       nullable: false;
       type: 'boolean';
     };
+    emittedAt: {
+      displayName: 'EmittedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     entityId: {
       displayName: 'EntityId';
       multiplicity: false;
@@ -45,6 +57,24 @@ export namespace emitCheckResult {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isBlocking: {
+      displayName: 'IsBlocking';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     summary: {
@@ -74,20 +104,30 @@ export namespace emitCheckResult {
   };
 
   /**
-   * Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API.
+   * Creates or updates a GitHub Actions check result record after cycle completion.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly conclusion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly emittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly isBlocking?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly summary: ActionParam.PrimitiveType<'string'>;
 
@@ -101,7 +141,7 @@ export namespace emitCheckResult {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API.
+     * Creates or updates a GitHub Actions check result record after cycle completion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitCheckResult.Params,
@@ -116,18 +156,23 @@ export namespace emitCheckResult {
 }
 
 /**
- * Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API.
+ * Creates or updates a GitHub Actions check result record after cycle completion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} conclusion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} [emittedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isBlocking]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} summary
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -136,7 +181,7 @@ export namespace emitCheckResult {
 export interface emitCheckResult extends ActionDefinition<emitCheckResult.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitCheckResult';
-    description: 'Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API.';
+    description: 'Creates or updates a GitHub Actions check result record after cycle completion.';
     displayName: 'Emit Check Result';
     modifiedEntities: {
       CheckResult: {

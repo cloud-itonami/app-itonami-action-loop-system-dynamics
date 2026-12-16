@@ -3,6 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActionExecution } from './ActionExecution.js';
 import type { ExternalRevisionPin } from './ExternalRevisionPin.js';
+import type { LoopSystemDynamicsCore } from './LoopSystemDynamicsCore.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +21,35 @@ import type {
 
 export namespace CycleDefinition {
   export type PropertyKeys =
-    | 'classpathEntries'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cyclePath'
+    | 'cycleScriptPath'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastInvokedAt'
+    | 'lastExecutedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly executions: ActionExecution.ObjectSet;
-    readonly requiredPins: ExternalRevisionPin.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly cycleDefinition: ActionExecution.ObjectSet;
+    readonly cycleDefinitions: $SingleLinkAccessor<LoopSystemDynamicsCore>;
+    readonly cycleDefinitionViaCycleRevisionPins: ExternalRevisionPin.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClasspathEntries'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly classpathEntries: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +59,9 @@ export namespace CycleDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'CyclePath'
+     *   display name: 'CycleScriptPath'
      */
-    readonly cyclePath: $PropType['string'] | undefined;
+    readonly cycleScriptPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +95,21 @@ export namespace CycleDefinition {
     /**
      *   property status: active
      *
-     *   display name: 'LastInvokedAt'
+     *   display name: 'LastExecutedAt'
      */
-    readonly lastInvokedAt: $PropType['timestamp'] | undefined;
+    readonly lastExecutedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +152,7 @@ export interface CycleDefinition extends $ObjectTypeDefinition {
     strictProps: CycleDefinition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CycleDefinition';
-    description: 'A Kotoba loop-system-dynamics cycle entrypoint (e.g. bin/run.cljs) that the action adapter can invoke.';
+    description: 'A declarative definition of a Kotoba loop-system-dynamics cycle to be executed by the GitHub Action adapter.';
     displayName: 'Cycle Definition';
     icon: {
       type: 'blueprint';
@@ -141,14 +161,17 @@ export interface CycleDefinition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      executions: $ObjectMetadata.Link<ActionExecution, true>;
-      requiredPins: $ObjectMetadata.Link<ExternalRevisionPin, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      cycleDefinition: $ObjectMetadata.Link<ActionExecution, true>;
+      cycleDefinitions: $ObjectMetadata.Link<LoopSystemDynamicsCore, false>;
+      cycleDefinitionViaCycleRevisionPins: $ObjectMetadata.Link<ExternalRevisionPin, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +180,9 @@ export interface CycleDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ClasspathEntries'
+       *   display name: 'CanonicalTargetId'
        */
-      classpathEntries: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,9 +192,9 @@ export interface CycleDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CyclePath'
+       *   display name: 'CycleScriptPath'
        */
-      cyclePath: $PropertyDef<'string', 'nullable', 'single'>;
+      cycleScriptPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +228,21 @@ export interface CycleDefinition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastInvokedAt'
+       *   display name: 'LastExecutedAt'
        */
-      lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastExecutedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

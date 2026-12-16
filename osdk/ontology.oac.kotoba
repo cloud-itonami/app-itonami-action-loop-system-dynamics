@@ -6,57 +6,65 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-action-loop-system-dynamics")
   (:iri-base "https://itonami.cloud/ns/action-loop-system-dynamics#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :action-loop-system-dynamics/CycleDefinition
     (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/cyclePath :action-loop-system-dynamics/classpathEntries :action-loop-system-dynamics/isActive :action-loop-system-dynamics/lastInvokedAt])
-    (:invariant "actionExecution.cyclePath must match a registered CycleDefinition.cyclePath")
-    (:meaning "Guards that every ActionExecution references exactly one CycleDefinition and that the cycle path resolves within the repository tree."))
-
-  (class :action-loop-system-dynamics/ActionExecution
-    (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
-    (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/workflowRunId :action-loop-system-dynamics/status :action-loop-system-dynamics/startedAt :action-loop-system-dynamics/completedAt :action-loop-system-dynamics/exitCode])
-    (:invariant "count(checkResults for execution) == 1 when execution.status in [success, failure, cancelled]")
-    (:meaning "Ensures that every completed ActionExecution produces exactly one CheckResult, satisfying the :must [:emit-check-result] constraint."))
-
-  (class :action-loop-system-dynamics/CheckResult
-    (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
-    (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/conclusion :action-loop-system-dynamics/title :action-loop-system-dynamics/summary])
-    (:invariant "if externalRevisionPin.isLocked == true then no update to revisionSha is permitted")
-    (:meaning "Prevents mutation of locked ExternalRevisionPins, enforcing reproducible CI behavior."))
-
-  (class :action-loop-system-dynamics/ExternalRevisionPin
-    (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
-    (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/repositoryRef :action-loop-system-dynamics/revisionSha :action-loop-system-dynamics/isLocked :action-loop-system-dynamics/pinnedAt])
-    (:invariant "adapterRole.roleKeyword == github-action-adapter implies loopSystemDynamicsCore.isProviderNeutral == true")
-    (:meaning "Enforces the :must-not [:own-domain-contract] constraint by verifying the adapter does not define domain contracts absent from the core."))
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/cycleScriptPath :action-loop-system-dynamics/lastExecutedAt :action-loop-system-dynamics/isActive])
+    (:invariant "A CycleDefinition must have a non-empty cycleScriptPath and a valid executionMode before invocation.")
+    (:meaning "governed-execution-unit"))
 
   (class :action-loop-system-dynamics/AdapterRole
     (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/roleKeyword :action-loop-system-dynamics/prefix :action-loop-system-dynamics/mustConstraints :action-loop-system-dynamics/mustNotConstraints])
-    (:invariant "adapterRole.prefix must be a prefix of the repository name")
-    (:meaning "Validates that the repository name conforms to the adapter role's required prefix."))
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/rolePrefix :action-loop-system-dynamics/roleName :action-loop-system-dynamics/mustExpose :action-loop-system-dynamics/mustNotOwn :action-loop-system-dynamics/isProviderNeutral])
+    (:invariant "An AdapterRole with prefix 'action-' must expose action.yml, pin-external-revisions, and emit-check-result, and must not own domain contract")
+    (:meaning "taxonomy-conformance"))
+
+  (class :action-loop-system-dynamics/CheckResult
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :action-loop-system-dynamics/entityId)
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/conclusion :action-loop-system-dynamics/title :action-loop-system-dynamics/summary :action-loop-system-dynamics/emittedAt :action-loop-system-dynamics/isBlocking])
+    (:invariant "A CheckResult must be linked to exactly one ActionExecution and must have a conclusion set before emission.")
+    (:meaning "observability-signal"))
+
+  (class :action-loop-system-dynamics/ExternalRevisionPin
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :action-loop-system-dynamics/entityId)
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/repositorySlug :action-loop-system-dynamics/revisionSha :action-loop-system-dynamics/pinnedAt :action-loop-system-dynamics/isVerified])
+    (:invariant "An ExternalRevisionPin must have a valid revisionSha and cannot be modified after being linked to an active CycleDefinition.")
+    (:meaning "provenance-anchor"))
+
+  (class :action-loop-system-dynamics/ActionExecution
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :action-loop-system-dynamics/entityId)
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/workflowRunId :action-loop-system-dynamics/startedAt :action-loop-system-dynamics/completedAt :action-loop-system-dynamics/durationSeconds :action-loop-system-dynamics/exitCode])
+    (:invariant "A LoopSystemDynamicsCore must remain provider-neutral and cannot contain adapter-specific logic.")
+    (:meaning "provider-neutral-contract"))
 
   (class :action-loop-system-dynamics/LoopSystemDynamicsCore
     (:extends [:kotoba/Resource])
-    (:implements [:action-loop-system-dynamics/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :action-loop-system-dynamics/entityId)
-    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/repositoryRef :action-loop-system-dynamics/cycleCount :action-loop-system-dynamics/isProviderNeutral :action-loop-system-dynamics/lastSyncedAt])
+    (:required [:action-loop-system-dynamics/entityId :action-loop-system-dynamics/sourceRepository :action-loop-system-dynamics/syncedAt :action-loop-system-dynamics/contractVersion :action-loop-system-dynamics/isSynced])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The provider-neutral core repository (kotoba-lang/loop-system-dynamics) that this adapter wraps."))
+    (:meaning "The provider-neutral core artifact synchronized from kotoba-lang/loop-system-dynamics."))
 
   (relation :action-loop-system-dynamics/cycleExecutions
     (:from :action-loop-system-dynamics/CycleDefinition)
@@ -68,49 +76,61 @@
     (:to :action-loop-system-dynamics/CheckResult)
     (:foreign-key :action-loop-system-dynamics/entityId))
 
-  (relation :action-loop-system-dynamics/adapterRoleAppliesTo
-    (:from :action-loop-system-dynamics/AdapterRole)
-    (:to :action-loop-system-dynamics/LoopSystemDynamicsCore)
-    (:foreign-key :action-loop-system-dynamics/entityId))
-
-  (relation :action-loop-system-dynamics/coreRevisionPins
-    (:from :action-loop-system-dynamics/LoopSystemDynamicsCore)
-    (:to :action-loop-system-dynamics/ExternalRevisionPin)
-    (:foreign-key :action-loop-system-dynamics/entityId))
-
-  (relation :action-loop-system-dynamics/cycleRequiresPins
+  (relation :action-loop-system-dynamics/cycleRevisionPins
     (:from :action-loop-system-dynamics/CycleDefinition)
     (:to :action-loop-system-dynamics/ExternalRevisionPin)
     (:foreign-key :action-loop-system-dynamics/entityId))
 
+  (relation :action-loop-system-dynamics/adapterRoleExecutions
+    (:from :action-loop-system-dynamics/AdapterRole)
+    (:to :action-loop-system-dynamics/ActionExecution)
+    (:foreign-key :action-loop-system-dynamics/entityId))
+
+  (relation :action-loop-system-dynamics/coreCycleDefinitions
+    (:from :action-loop-system-dynamics/LoopSystemDynamicsCore)
+    (:to :action-loop-system-dynamics/CycleDefinition)
+    (:foreign-key :action-loop-system-dynamics/entityId))
+
+  (cross-relation :action-loop-system-dynamics/actionLoopSystemDynamicsToRepositoryAnchor
+    (:from :action-loop-system-dynamics/CycleDefinition)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :action-loop-system-dynamics/repositoryAnchorId))
+
+  (cross-relation :action-loop-system-dynamics/actionLoopSystemDynamicsToCanonicalParent
+    (:from :action-loop-system-dynamics/CycleDefinition)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :action-loop-system-dynamics/canonicalTargetId))
+
   (action :action-loop-system-dynamics/invoke-cycle
-    (:target :action-loop-system-dynamics/ActionExecution)
+    (:target :action-loop-system-dynamics/CycleDefinition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new ActionExecution record and invokes the specified CycleDefinition entrypoint."))
+    (:meaning "Triggers execution of a defined cycle script within the GitHub Action adapter."))
 
   (action :action-loop-system-dynamics/emit-check-result
     (:target :action-loop-system-dynamics/CheckResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a CheckResult record from the outcome of an ActionExecution and publishes it to the GitHub Checks API."))
+    (:meaning "Creates or updates a GitHub Actions check result record after cycle completion."))
 
   (action :action-loop-system-dynamics/pin-external-revision
     (:target :action-loop-system-dynamics/ExternalRevisionPin)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates an ExternalRevisionPin record, locking a dependency revision for reproducible CI runs."))
-
-  (action :action-loop-system-dynamics/validate-adapter-role
-    (:target :action-loop-system-dynamics/AdapterRole)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Validates that the repository conforms to the :github-action-adapter role constraints (must/must-not lists)."))
+    (:meaning "Pins a specific external repository revision for use in cycle execution."))
 
   (action :action-loop-system-dynamics/sync-loop-system-dynamics-core
     (:target :action-loop-system-dynamics/LoopSystemDynamicsCore)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Refreshes the LoopSystemDynamicsCore record by pulling the latest cycle definitions from the provider-neutral core repository."))
+    (:meaning "Synchronizes the provider-neutral core artifact from the upstream repository."))
+
+  (action :action-loop-system-dynamics/validate-adapter-role
+    (:target :action-loop-system-dynamics/AdapterRole)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates that an adapter role conforms to repository-rules.edn taxonomy constraints."))
 
 )
